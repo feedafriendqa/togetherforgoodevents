@@ -90,6 +90,18 @@ div[style*="width:420px"]{box-sizing:border-box !important;width:calc(100vw - 44
 }
 </style>
 
+<style>
+.sticky-cta{display:none}
+@media (max-width:900px){
+header{justify-content:center !important;gap:22px !important;padding:22px 16px !important}
+header>span{display:none !important}
+header>a{font-size:12px !important;letter-spacing:2px !important;position:relative;padding-bottom:5px}
+header>a:first-of-type{border-bottom:1px solid #fff}
+.sticky-cta{display:block;position:fixed;left:16px;right:16px;bottom:16px;z-index:50;text-align:center;background:#0F4A3A;color:#fff;border-radius:14px;padding:17px 12px;font-family:'Playfair Display',serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;box-shadow:0 8px 24px rgba(4,26,36,.3);transform:translateY(140%);transition:transform .35s ease}
+.sticky-cta.show{transform:none}
+body{padding-bottom:0}
+}
+</style>
 </head>
 <body>
 
@@ -133,5 +145,7 @@ function tick(){
 tick();
 })();
 </script>
+<a class="sticky-cta" href="#plan">Design your experience</a>
+<script>(function(){var c=document.querySelector(".sticky-cta");if(!c||!("IntersectionObserver" in window))return;var hide={};function upd(){var any=false;for(var k in hide)if(hide[k])any=true;c.classList.toggle("show",!any)}var h=document.querySelector("section");var ids=[h,document.getElementById("plan"),document.getElementById("enquire")];ids.forEach(function(el,i){if(!el)return;new IntersectionObserver(function(e){hide[i]=e[0].isIntersecting;upd()},{threshold:i==0?0.6:0.15}).observe(el)});c.classList.remove("show")})();</script>
 </body>
 </html>
