@@ -19,7 +19,8 @@
       notemailed: 'We could not send the email, so please keep a note of the details below.',
       payh: 'How to pay', bank: 'Bank', accname: 'Account name', accno: 'Account number', swift: 'SWIFT code', fawtype: 'Fawran account type', corp: 'Corporate / Business', fawcr: 'Fawran CR number', payref: 'Payment reference',
       purpose: 'If your bank or app asks for a purpose, choose "Goods and Services".', cancel: 'Unpaid bookings are cancelled automatically after 48 hours.',
-      agemin: 'Ages 14 and over.'
+      agemin: 'Ages 14 and over.',
+      copy: 'Copy', copied: 'Copied', self: 'I am one of the participants', bankh: 'Bank transfer', fawh: 'Fawran', gs: 'Payments are for Goods and Services. If your bank or app asks for a purpose, please choose "Goods and Services".'
     },
     ar: {
       h: 'احجز مكانك', sub: 'أخبرنا من سيحضر. نحجز لك الأماكن لمدة 48 ساعة ريثما تدفع.',
@@ -35,11 +36,12 @@
       notemailed: 'تعذّر إرسال البريد، لذا يرجى الاحتفاظ بالتفاصيل أدناه.',
       payh: 'طريقة الدفع', bank: 'البنك', accname: 'اسم الحساب', accno: 'رقم الحساب', swift: 'رمز السويفت', fawtype: 'نوع حساب فورًا', corp: 'شركات / أعمال', fawcr: 'رقم السجل التجاري (فورًا)', payref: 'مرجع الدفع',
       purpose: 'إذا طلب تطبيقك أو بنكك الغرض، اختر «سلع وخدمات».', cancel: 'تُلغى الحجوزات غير المدفوعة تلقائياً بعد 48 ساعة.',
-      agemin: 'لمن أعمارهم 14 سنة فأكثر.'
+      agemin: 'لمن أعمارهم 14 سنة فأكثر.',
+      copy: 'نسخ', copied: 'تم النسخ', self: 'أنا أحد المشاركين', bankh: 'تحويل مصرفي', fawh: 'فورًا', gs: 'المدفوعات مقابل سلع وخدمات. إذا طلب بنكك أو تطبيقك الغرض، يرجى اختيار «سلع وخدمات».'
     }
   };
   var PRICE = 150, LEFT = null, MAX = 6;
-  var S = { name: '', email: '', phone: '', n: 1, ps: [{ name: '', age: '', gender: '', experience: '', goals: '' }], done: null, busy: false, err: '' };
+  var S = { name: '', email: '', phone: '', n: 1, ps: [{ name: '', age: '', gender: '', experience: '', goals: '' }], self: false, done: null, busy: false, err: '' };
 
   function lang() { try { return localStorage.getItem('tfg-lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function T(k) { return D[lang()][k]; }
@@ -66,6 +68,7 @@
     var cap = Math.min(MAX, LEFT == null ? MAX : LEFT), opts = '';
     for (var i = 1; i <= cap; i++) opts += '<option value="' + i + '"' + (S.n === i ? ' selected' : '') + '>' + i + '</option>';
     h += fld('bk-n', T('count'), '<select id="bk-n">' + opts + '</select>') + '</div><div class="bk-sec">' + T('who') + '</div>';
+    h += '<label class="bk-self"><input type="checkbox" id="bk-self"' + (S.self ? ' checked' : '') + '> ' + T('self') + '</label>';
     for (var k = 0; k < S.n; k++) {
       var p = S.ps[k];
       h += '<div class="bk-p"><div class="bk-pt">' + T('p') + ' ' + (k + 1) + '</div><div class="bk-g">';
@@ -84,30 +87,40 @@
     root.innerHTML = h;
   }
 
-  function row(l, v) { return '<div class="bk-r"><span>' + l + '</span><b dir="ltr">' + v + '</b></div>'; }
+  function row(l, v, nc) { return '<div class="bk-r"><span>' + l + '</span><b dir="ltr">' + v + '</b>' + (nc ? '' : '<button type="button" class="bk-cp" data-copy="' + v + '">' + T('copy') + '</button>') + '</div>'; }
   function doneHtml() {
     var d = S.done, h = '<div class="bk-card bk-ok"><h3>' + T('thanks') + '</h3>';
     h += '<p class="bk-big">' + T('due') + ' ' + d.total_qar + ' QR ' + T('by') + ' ' + esc(d.pay_by_text) + '</p>';
     h += '<p>' + (d.emailed ? T('emailed') + ' <b dir="ltr">' + esc(S.email) + '</b>. ' + T('spam') : T('notemailed')) + '</p>';
-    h += '<div class="bk-pay"><div class="bk-pt">' + T('payh') + '</div>' + row(T('ref'), esc(d.ref)) + row(T('payref'), esc(d.ref)) + row(T('bank'), 'QNB') + row(T('accname'), 'Together for Good Events') + row(T('accno'), '0250227446001') + row('IBAN', 'QA21QNBA000000000250227446001') + row(T('swift'), 'QNBAQAQAXXX') + row(T('fawtype'), T('corp')) + row(T('fawcr'), '229085') + '</div>';
-    h += '<p class="bk-rule">' + T('purpose') + ' ' + T('cancel') + '</p></div>';
+    h += '<div class="bk-gs">' + T('gs') + '</div>';
+    h += '<div class="bk-pay"><div class="bk-pt">' + T('bankh') + '</div>' + row(T('payref'), esc(d.ref)) + row(T('bank'), 'QNB', 1) + row(T('accname'), 'Together for Good Events') + row(T('accno'), '0250227446001') + row('IBAN', 'QA21QNBA000000000250227446001') + row(T('swift'), 'QNBAQAQAXXX') + '</div>';
+    h += '<div class="bk-pay"><div class="bk-pt">' + T('fawh') + '</div>' + row(T('payref'), esc(d.ref)) + row(T('fawtype'), T('corp'), 1) + row(T('fawcr'), '229085') + '</div>';
+    h += '<p class="bk-rule">' + T('cancel') + '</p></div>';
     return h;
   }
 
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   root.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.id === 'bk-name') S.name = t.value; else if (t.id === 'bk-email') S.email = t.value; else if (t.id === 'bk-phone') S.phone = t.value;
+    if (t.id === 'bk-name') { S.name = t.value; if (S.self) { S.ps[0].name = t.value; var f0 = document.getElementById('pn0'); if (f0) f0.value = t.value; } } else if (t.id === 'bk-email') S.email = t.value; else if (t.id === 'bk-phone') S.phone = t.value;
     else if (t.getAttribute && t.getAttribute('data-k') != null) S.ps[+t.getAttribute('data-k')][t.getAttribute('data-f')] = t.value;
   });
   root.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'bk-n') {
+    if (t.id === 'bk-self') {
+      S.self = t.checked; if (t.checked) S.ps[0].name = S.name; render();
+    } else if (t.id === 'bk-n') {
       S.n = +t.value;
       while (S.ps.length < S.n) S.ps.push({ name: '', age: '', gender: '', experience: '', goals: '' });
       render();
     } else if (t.getAttribute && t.getAttribute('data-k') != null) S.ps[+t.getAttribute('data-k')][t.getAttribute('data-f')] = t.value;
-    if (t.id === 'bk-name' && S.name && !S.ps[0].name) { S.ps[0].name = S.name; var f = document.getElementById('pn0'); if (f && !f.value) f.value = S.name; }
+  });
+  root.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.classList || !t.classList.contains('bk-cp')) return;
+    var v = t.getAttribute('data-copy'), done = function () { var o = t.textContent; t.textContent = T('copied'); t.classList.add('ok'); setTimeout(function () { t.textContent = T('copy'); t.classList.remove('ok'); }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fb); else fb();
+    function fb() { var a = document.createElement('textarea'); a.value = v; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (x) {} document.body.removeChild(a); }
   });
   root.addEventListener('submit', function (e) {
     e.preventDefault();
