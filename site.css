@@ -104,6 +104,7 @@ details p{margin:14px 0 0 !important;font-size:16px !important}
 .photo{min-height:230px}
 .cta{padding:54px 0}.cta h2{font-size:30px}
 .foot-in{grid-template-columns:1fr;gap:24px;padding:38px 22px 20px}
+.foot .foot-brand img[alt]{height:52px !important;width:auto !important;max-width:none !important;margin-bottom:10px}
 }
 
 /* ---- Arabic / RTL ---- */
