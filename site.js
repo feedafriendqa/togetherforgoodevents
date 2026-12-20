@@ -189,3 +189,7 @@ links.forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefa
 box.addEventListener('click',function(e){var t=e.target;if(t.classList.contains('lx')||t===box)hide();else if(t.classList.contains('lp'))show(cur-1);else if(t.classList.contains('ln'))show(cur+1)});
 document.addEventListener('keydown',function(e){if(box.hidden)return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(cur+(rtl()?1:-1));if(e.key==='ArrowRight')show(cur+(rtl()?-1:1))});
 })();
+
+;(function(){var tl=document.querySelectorAll('.tile[data-go]');
+function go(t){var g=t.getAttribute('data-go');if(g.charAt(0)==='#'){var c=g.length>1&&document.getElementById(g.slice(1));var pl=document.getElementById('plan');if(c&&g!=='#plan')c.click();if(pl)pl.scrollIntoView({behavior:'smooth'})}else location.href=g}
+tl.forEach(function(t){t.addEventListener('click',function(){go(t)});t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(t)}})})})();
