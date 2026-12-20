@@ -139,3 +139,30 @@ html[dir=rtl] .tagc{letter-spacing:0}
 .dd-m a:hover,.dd-m a.on{background:rgba(255,255,255,.12)}
 @media (max-width:900px){.dd-t{font-size:11px;letter-spacing:1px;padding-bottom:4px}.dd-m{inset-inline-start:-10px;min-width:200px}}
 html[lang=ar] .dd-t{letter-spacing:0}
+
+/* ---- founder ---- */
+.founder{background:#0F4C3A;color:#fff;padding:70px 0}
+.fd{display:grid;grid-template-columns:360px 1fr;gap:54px;align-items:center}
+.fd-img{width:100%;height:480px;object-fit:cover;object-position:50% 14%;border-radius:24px;display:block;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.fd .eyebrow{color:#9ADFA6}
+.fd h2{margin:8px 0 6px;font-family:'Playfair Display',serif;font-weight:500;font-size:44px;line-height:1.1;color:#fff}
+.fd-role{font-size:15px;color:#BFE5C9;letter-spacing:.3px;margin-bottom:18px}
+.fd-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.fd-pills span{border:1.5px solid rgba(154,223,166,.55);color:#D7EFDD;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600}
+.fd-tx p{margin:0 0 14px;font-size:16.5px;line-height:1.7;color:#E3F2E7;max-width:640px}
+@media (max-width:900px){
+.founder{padding:36px 0}
+.fd{grid-template-columns:1fr;gap:22px}
+.fd-img{height:360px;object-position:50% 12%}
+.fd h2{font-size:30px}.fd-role{font-size:13px}
+.fd-pills span{font-size:11.5px;padding:6px 11px}
+.fd-tx p{font-size:14px;line-height:1.65}
+}
+
+.abstrip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-top:26px}
+.abstrip figure{margin:0;position:relative;border-radius:20px;overflow:hidden;height:340px}
+.abstrip img{width:100%;height:100%;object-fit:cover;display:block}
+.abstrip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(transparent,rgba(8,40,30,.75))}
+.abstrip figure:nth-child(2) img{object-position:50% 40%}
+.abstrip figure:nth-child(3) img{object-position:50% 30%}
+@media (max-width:900px){.abstrip{grid-template-columns:1fr 1fr;gap:10px}.abstrip figure{height:210px}.abstrip figure:first-child{grid-column:1/-1;height:230px}.abstrip figcaption{font-size:12px;padding:26px 10px 8px}}
