@@ -166,3 +166,8 @@ html[lang=ar] .dd-t{letter-spacing:0}
 .abstrip figure:nth-child(2) img{object-position:50% 40%}
 .abstrip figure:nth-child(3) img{object-position:50% 30%}
 @media (max-width:900px){.abstrip{grid-template-columns:1fr 1fr;gap:10px}.abstrip figure{height:210px}.abstrip figure:first-child{grid-column:1/-1;height:230px}.abstrip figcaption{font-size:12px;padding:26px 10px 8px}}
+
+.fd>*{min-width:0}
+.fd-img{max-width:100%;box-sizing:border-box}
+@media (max-width:900px){.fd{grid-template-columns:minmax(0,1fr)!important}.fd-img{width:100%!important;height:360px!important;max-width:100%!important}}
+.abstrip figure{min-width:0}
