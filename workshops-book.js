@@ -11,7 +11,7 @@
     en: {
       h: 'Book your place', sub: 'Tell us who is coming. We hold your places for 48 hours while you pay.',
       you: 'Your details', name: 'Your name', email: 'Email', phone: 'WhatsApp or phone',
-      who: 'Who is coming?', count: 'Number of places', p: 'Participant', pname: 'Full name', age: 'Age', gender: 'Gender', choose: 'Choose',
+      who: 'Who is coming?', count: 'Number of places', p: 'Participant', pname: 'Full name', dob: 'Date of birth', gender: 'Gender', choose: 'Choose',
       female: 'Female', male: 'Male', prefer_not: 'Prefer not to say',
       exp: 'Public speaking experience', none: 'No experience', little: 'A little', some: 'Some experience', experienced: 'Experienced',
       goals: 'What would you like to learn or achieve?', goalsph: 'For example: feel calmer on stage, speak at school, or present at work',
@@ -28,7 +28,7 @@
     ar: {
       h: 'احجز مكانك', sub: 'أخبرنا من سيحضر. نحجز لك الأماكن لمدة 48 ساعة ريثما تدفع.',
       you: 'بياناتك', name: 'اسمك', email: 'البريد الإلكتروني', phone: 'واتساب أو هاتف',
-      who: 'من سيحضر؟', count: 'عدد الأماكن', p: 'المشارك', pname: 'الاسم الكامل', age: 'العمر', gender: 'الجنس', choose: 'اختر',
+      who: 'من سيحضر؟', count: 'عدد الأماكن', p: 'المشارك', pname: 'الاسم الكامل', dob: 'تاريخ الميلاد', gender: 'الجنس', choose: 'اختر',
       female: 'أنثى', male: 'ذكر', prefer_not: 'أفضّل عدم الذكر',
       exp: 'الخبرة في الخطابة أمام الجمهور', none: 'لا توجد خبرة', little: 'قليلة', some: 'خبرة متوسطة', experienced: 'خبرة جيدة',
       goals: 'ماذا تريد أن تتعلم أو تحقق؟', goalsph: 'مثال: أن أكون أكثر هدوءاً على المنصة، أو أن أتحدث في المدرسة، أو أن أقدّم في العمل',
@@ -44,7 +44,7 @@
     }
   };
   var PRICE = 150, LEFT = null, MAX = 6;
-  var S = { name: '', email: '', phone: '', n: 1, ps: [{ name: '', age: '', gender: '', experience: '', goals: '' }], self: false, done: null, busy: false, err: '' };
+  var S = { name: '', email: '', phone: '', n: 1, ps: [{ name: '', dob: '', gender: '', experience: '', goals: '' }], self: false, done: null, busy: false, err: '' };
 
   function lang() { try { return localStorage.getItem('tfg-lang') === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function T(k) { return D[lang()][k]; }
@@ -76,7 +76,7 @@
       var p = S.ps[k];
       h += '<div class="bk-p"><div class="bk-pt">' + T('p') + ' ' + (k + 1) + '</div><div class="bk-g">';
       h += fld('pn' + k, T('pname'), inp('pn' + k, 'text', p.name, 'data-k="' + k + '" data-f="name" maxlength="120"'));
-      h += fld('pa' + k, T('age'), inp('pa' + k, 'number', p.age, 'data-k="' + k + '" data-f="age" min="14" max="99" inputmode="numeric"') );
+      h += fld('pd' + k, T('dob'), inp('pd' + k, 'date', p.dob, 'data-k="' + k + '" data-f="dob" min="1920-01-01" max="' + new Date().toISOString().slice(0, 10) + '" dir="ltr"'));
       h += fld('pg' + k, T('gender'), sel('pg' + k, p.gender, ['female', 'male', 'prefer_not']).replace('<select ', '<select data-k="' + k + '" data-f="gender" '));
       h += fld('pe' + k, T('exp'), sel('pe' + k, p.experience, ['none', 'little', 'some', 'experienced']).replace('<select ', '<select data-k="' + k + '" data-f="experience" '));
       h += '</div>' + fld('pl' + k, T('goals'), '<textarea id="pl' + k + '" rows="2" maxlength="1500" data-k="' + k + '" data-f="goals" placeholder="' + esc(T('goalsph')) + '">' + esc(p.goals) + '</textarea>') + '</div>';
@@ -116,7 +116,7 @@
       S.self = t.checked; if (t.checked) S.ps[0].name = S.name; render();
     } else if (t.id === 'bk-n') {
       S.n = +t.value;
-      while (S.ps.length < S.n) S.ps.push({ name: '', age: '', gender: '', experience: '', goals: '' });
+      while (S.ps.length < S.n) S.ps.push({ name: '', dob: '', gender: '', experience: '', goals: '' });
       render();
     } else if (t.getAttribute && t.getAttribute('data-k') != null) S.ps[+t.getAttribute('data-k')][t.getAttribute('data-f')] = t.value;
   });
@@ -133,7 +133,7 @@
     S.err = ''; S.busy = true; render();
     var body = {
       action: 'book', event_slug: SLUG, lang: lang(), contact_name: S.name, email: S.email, phone: S.phone,
-      website: val('bk-hp'), participants: S.ps.slice(0, S.n).map(function (p) { return { name: p.name, age: p.age, gender: p.gender, experience: p.experience, goals: p.goals }; })
+      website: val('bk-hp'), participants: S.ps.slice(0, S.n).map(function (p) { return { name: p.name, dob: p.dob, gender: p.gender, experience: p.experience, goals: p.goals }; })
     };
     if (INTERN) body.code = INTERN;
     fetch(INTERN ? API2 : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
