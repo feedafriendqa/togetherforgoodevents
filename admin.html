@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Workshop bookings</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#EEF1EE;color:#1f2d24}
+.w{max-width:900px;margin:0 auto;padding:18px 14px 60px}h1{font-size:1.3rem;color:#0F4C3A;margin:6px 0 14px}
+input,button,select{font:inherit}input{padding:11px 12px;border:1px solid #c9d3cd;border-radius:10px;width:100%;box-sizing:border-box}
+button{border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;background:#2f7d6b;color:#fff}button.g{background:#fff;color:#35525c;border:1px solid #c9d3cd}button.r{background:#b3261e}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.bar .s{background:#fff;border-radius:12px;padding:8px 14px;font-size:.9rem}
+.c{background:#fff;border-radius:14px;padding:14px 16px;margin:0 0 12px;border-left:6px solid #c9d3cd}.c.paid{border-color:#2f7d6b}.c.pending_payment{border-color:#e0a800}.c.expired,.c.cancelled{border-color:#b3261e;opacity:.75}
+.h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.ref{font-weight:700}.tag{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.m{font-size:.88rem;color:#4a6068;margin:4px 0}.p{font-size:.88rem;border-top:1px solid #e4e9e5;padding:6px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#err{color:#b3261e;margin:8px 0}
+</style></head><body><div class="w"><h1>Workshop bookings</h1>
+<div id="login"><p>Enter the admin password.</p><input id="pw" type="password" autocomplete="current-password"><p id="err"></p><button id="go">Open</button></div>
+<div id="app" hidden><div class="bar" id="sum"></div><div class="bar"><button class="g" id="rf">Refresh</button><button class="g" id="all">Show cancelled</button></div><div id="list"></div></div></div>
+<script>
+var API='https://xbxagukdvgyaoqvbqoic.supabase.co/functions/v1/tfg-workshop-admin',PW='',SHOWALL=false,DATA=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function call(b){b.password=PW;return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+function tm(i){return new Date(i).toLocaleString('en-GB',{timeZone:'Asia/Qatar',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function render(){var b=DATA.bookings,cap=(DATA.events[0]||{}).capacity||0,held=0,paid=0,due=0;
+b.forEach(function(x){if(x.status==='paid'){paid+=x.participant_count}if(x.status==='pending_payment'){held+=x.participant_count;due+=Number(x.total_qar)}});
+document.getElementById('sum').innerHTML='<div class="s"><b>'+paid+'</b> paid</div><div class="s"><b>'+held+'</b> awaiting payment ('+due+' QR)</div><div class="s"><b>'+Math.max(cap-paid-held,0)+'</b> of '+cap+' places left</div>';
+document.getElementById('all').textContent=SHOWALL?'Hide cancelled':'Show cancelled';
+var h='';b.forEach(function(x){var dead=x.status==='expired'||x.status==='cancelled';if(dead&&!SHOWALL)return;
+h+='<div class="c '+x.status+'"><div class="h"><span class="ref">'+esc(x.ref)+' &middot; '+esc(x.contact_name)+'</span><span class="tag">'+esc(x.status.replace('_',' '))+'</span></div>'
++'<div class="m">'+esc(x.email)+' &middot; '+esc(x.phone)+' &middot; booked '+tm(x.created_at)+'</div>'
++'<div class="m"><b>'+Number(x.total_qar)+' QR</b> for '+x.participant_count+(x.status==='pending_payment'?' &middot; pay by '+tm(x.pay_by):'')+(x.paid_at?' &middot; paid '+tm(x.paid_at):'')+'</div>';
+x.participants.forEach(function(p){h+='<div class="p"><b>'+esc(p.name)+'</b>, '+esc(p.age)+', '+esc(p.gender)+', speaking: '+esc(p.experience)+'<br>Wants: '+esc(p.goals)+'</div>'});
+h+='<div class="a">';
+if(x.status==='pending_payment')h+='<button data-id="'+x.id+'" data-s="paid">Mark as paid</button><button class="r" data-id="'+x.id+'" data-s="cancelled" data-c="1">Cancel</button>';
+if(x.status==='paid')h+='<button class="g" data-id="'+x.id+'" data-s="pending_payment" data-c="1">Undo (back to awaiting payment)</button>';
+if(dead)h+='<button class="g" data-id="'+x.id+'" data-s="pending_payment" data-c="1">Reopen for 48 hours</button><button data-id="'+x.id+'" data-s="paid">Mark as paid</button>';
+h+='</div></div>'});
+document.getElementById('list').innerHTML=h||'<p>No bookings yet.</p>'}
+function load(b){return call(b||{action:'list'}).then(function(j){DATA=j;render()})}
+document.getElementById('go').onclick=function(){PW=document.getElementById('pw').value;document.getElementById('err').textContent='';load().then(function(){document.getElementById('login').hidden=true;document.getElementById('app').hidden=false}).catch(function(e){document.getElementById('err').textContent=e.message})};
+document.getElementById('pw').onkeydown=function(e){if(e.key==='Enter')document.getElementById('go').click()};
+document.getElementById('rf').onclick=function(){load()};document.getElementById('all').onclick=function(){SHOWALL=!SHOWALL;render()};
+document.getElementById('list').onclick=function(e){var t=e.target;if(!t.dataset||!t.dataset.id)return;if(t.dataset.c&&!confirm('Are you sure?'))return;t.disabled=true;load({action:'set',id:t.dataset.id,status:t.dataset.s}).catch(function(x){alert(x.message);t.disabled=false})};
+</script></body></html>
