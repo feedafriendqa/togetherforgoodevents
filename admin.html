@@ -24,10 +24,10 @@ document.getElementById('all').textContent=SHOWALL?'Hide cancelled':'Show cancel
 var h='';b.forEach(function(x){var dead=x.status==='expired'||x.status==='cancelled';if(dead&&!SHOWALL)return;
 h+='<div class="c '+x.status+'"><div class="h"><span class="ref">'+esc(x.ref)+' &middot; '+esc(x.contact_name)+'</span><span class="tag">'+esc(x.status.replace('_',' '))+'</span></div>'
 +'<div class="m">'+esc(x.email)+' &middot; '+esc(x.phone)+' &middot; booked '+tm(x.created_at)+'</div>'
-+'<div class="m"><b>'+Number(x.total_qar)+' QR</b> for '+x.participant_count+(x.status==='pending_payment'?' &middot; pay by '+tm(x.pay_by):'')+(x.paid_at?' &middot; paid '+tm(x.paid_at):'')+'</div>';
++'<div class="m"><b>'+(x.admin_notes&&x.admin_notes.indexOf('xempt')>-1?'Exempt':Number(x.total_qar)+' QR')+'</b> for '+x.participant_count+(x.status==='pending_payment'?' &middot; pay by '+tm(x.pay_by):'')+(x.paid_at?' &middot; paid '+tm(x.paid_at):'')+'</div>';
 x.participants.forEach(function(p){h+='<div class="p"><b>'+esc(p.name)+'</b>, '+esc(p.age)+', '+esc(p.gender)+', speaking: '+esc(p.experience)+'<br>Wants: '+esc(p.goals)+'</div>'});
 h+='<div class="a">';
-if(x.status==='pending_payment')h+='<button data-id="'+x.id+'" data-s="paid">Mark as paid</button><button class="r" data-id="'+x.id+'" data-s="cancelled" data-c="1">Cancel</button>';
+if(x.status==='pending_payment')h+='<button data-id="'+x.id+'" data-s="paid">Mark as paid</button><button class="g" data-id="'+x.id+'" data-s="exempt" data-c="1">Exempt (no payment)</button><button class="r" data-id="'+x.id+'" data-s="cancelled" data-c="1">Cancel</button>';
 if(x.status==='paid')h+='<button class="g" data-id="'+x.id+'" data-s="pending_payment" data-c="1">Undo (back to awaiting payment)</button>';
 if(dead)h+='<button class="g" data-id="'+x.id+'" data-s="pending_payment" data-c="1">Reopen for 48 hours</button><button data-id="'+x.id+'" data-s="paid">Mark as paid</button>';
 h+='</div></div>'});
