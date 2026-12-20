@@ -214,3 +214,8 @@ html[lang=ar] .dd-t{letter-spacing:0}
 @media (max-width:900px){.gal{grid-template-columns:repeat(3,1fr) !important;grid-auto-rows:100px;gap:7px !important}}
 
 .gal .gi img,.gal .gi video{object-position:50% 25%}
+
+.gal2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));grid-auto-rows:300px;gap:12px;max-width:1000px;margin:0 auto}
+.gal2 .gi{display:block;overflow:hidden;border-radius:14px;box-shadow:0 8px 24px rgba(11,60,79,.08);background:#E3E8E3}
+.gal2 .gi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.gal2 .gi:hover img{transform:scale(1.07)}
+@media (max-width:900px){.gal2{grid-template-columns:1fr 1fr;grid-auto-rows:180px;gap:8px}}
