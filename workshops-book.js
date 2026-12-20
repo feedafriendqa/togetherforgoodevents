@@ -63,10 +63,9 @@
     h += fld('bk-name', T('name'), inp('bk-name', 'text', S.name, 'autocomplete="name" maxlength="120"'));
     h += fld('bk-email', T('email'), inp('bk-email', 'email', S.email, 'autocomplete="email" maxlength="200" dir="ltr"'));
     h += fld('bk-phone', T('phone'), inp('bk-phone', 'tel', S.phone, 'autocomplete="tel" maxlength="40" dir="ltr"'));
-    h += '</div><div class="bk-sec">' + T('who') + '</div>';
     var cap = Math.min(MAX, LEFT == null ? MAX : LEFT), opts = '';
     for (var i = 1; i <= cap; i++) opts += '<option value="' + i + '"' + (S.n === i ? ' selected' : '') + '>' + i + '</option>';
-    h += '<div class="bk-g1">' + fld('bk-n', T('count'), '<select id="bk-n">' + opts + '</select>') + '</div>';
+    h += fld('bk-n', T('count'), '<select id="bk-n">' + opts + '</select>') + '</div><div class="bk-sec">' + T('who') + '</div>';
     for (var k = 0; k < S.n; k++) {
       var p = S.ps[k];
       h += '<div class="bk-p"><div class="bk-pt">' + T('p') + ' ' + (k + 1) + '</div><div class="bk-g">';
@@ -74,7 +73,7 @@
       h += fld('pa' + k, T('age'), inp('pa' + k, 'number', p.age, 'data-k="' + k + '" data-f="age" min="14" max="99" inputmode="numeric"') );
       h += fld('pg' + k, T('gender'), sel('pg' + k, p.gender, ['female', 'male', 'prefer_not']).replace('<select ', '<select data-k="' + k + '" data-f="gender" '));
       h += fld('pe' + k, T('exp'), sel('pe' + k, p.experience, ['none', 'little', 'some', 'experienced']).replace('<select ', '<select data-k="' + k + '" data-f="experience" '));
-      h += '</div>' + fld('pl' + k, T('goals'), '<textarea id="pl' + k + '" rows="3" maxlength="1500" data-k="' + k + '" data-f="goals" placeholder="' + esc(T('goalsph')) + '">' + esc(p.goals) + '</textarea>') + '</div>';
+      h += '</div>' + fld('pl' + k, T('goals'), '<textarea id="pl' + k + '" rows="2" maxlength="1500" data-k="' + k + '" data-f="goals" placeholder="' + esc(T('goalsph')) + '">' + esc(p.goals) + '</textarea>') + '</div>';
     }
     h += '<div class="bk-tot"><span>' + S.n + ' ' + (S.n === 1 ? T('place') : T('places')) + '</span><b>' + T('total') + ': ' + (S.n * PRICE) + ' QR</b></div>';
     if (LEFT != null && LEFT <= 10) h += '<div class="bk-left">' + LEFT + ' ' + T('left') + '</div>';
