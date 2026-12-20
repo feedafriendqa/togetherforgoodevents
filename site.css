@@ -171,3 +171,10 @@ html[lang=ar] .dd-t{letter-spacing:0}
 .fd-img{max-width:100%;box-sizing:border-box}
 @media (max-width:900px){.fd{grid-template-columns:minmax(0,1fr)!important}.fd-img{width:100%!important;height:360px!important;max-width:100%!important}}
 .abstrip figure{min-width:0}
+
+.statband{background:#0F4C3A;color:#fff;padding:54px 0}
+.sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.sbi+.sbi{border-inline-start:1px solid rgba(255,255,255,.22)}
+.sb .big{font-family:'Playfair Display',serif;font-size:56px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;min-height:1em}
+.sbl{font-size:15px;color:#BFE5C9;margin-top:10px;line-height:1.4;padding:0 8px}
+@media (max-width:900px){.statband{padding:30px 0}.sb{gap:4px}.sb .big{font-size:25px}.sbl{font-size:11px;margin-top:7px;padding:0 4px}}
