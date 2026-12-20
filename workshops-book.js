@@ -1,6 +1,9 @@
 (function () {
   var API = 'https://xbxagukdvgyaoqvbqoic.supabase.co/functions/v1/tfg-workshop-booking';
   var SLUG = 'voices-of-kindness';
+  var INTERN = '';
+  try { INTERN = new URLSearchParams(location.search).get('intern') || ''; } catch (e) {}
+  var API2 = 'https://xbxagukdvgyaoqvbqoic.supabase.co/functions/v1/tfg-workshop-intern';
   var root = document.getElementById('bk');
   if (!root) return;
 
@@ -20,7 +23,7 @@
       payh: 'How to pay', bank: 'Bank', accname: 'Account name', accno: 'Account number', swift: 'SWIFT code', fawtype: 'Fawran account type', corp: 'Corporate / Business', fawcr: 'Fawran CR number', payref: 'Payment reference',
       purpose: 'If your bank or app asks for a purpose, choose "Goods and Services".', cancel: 'Unpaid bookings are cancelled automatically after 48 hours.',
       agemin: 'Ages 14 and over.',
-      copy: 'Copy', copied: 'Copied', self: 'I am one of the participants', bankh: 'Bank transfer', fawh: 'Fawran', gs: 'Payments are for Goods and Services. If your bank or app asks for a purpose, please choose "Goods and Services".'
+      free: 'Intern booking: free, no payment needed', freeBtn: 'Book my free place', freeTotal: 'Free', freeThanks: 'You are booked', freeMsg: 'Your place is confirmed and no payment is needed. We will email a confirmation shortly.', copy: 'Copy', copied: 'Copied', self: 'I am one of the participants', bankh: 'Bank transfer', fawh: 'Fawran', gs: 'Payments are for Goods and Services. If your bank or app asks for a purpose, please choose "Goods and Services".'
     },
     ar: {
       h: 'احجز مكانك', sub: 'أخبرنا من سيحضر. نحجز لك الأماكن لمدة 48 ساعة ريثما تدفع.',
@@ -37,7 +40,7 @@
       payh: 'طريقة الدفع', bank: 'البنك', accname: 'اسم الحساب', accno: 'رقم الحساب', swift: 'رمز السويفت', fawtype: 'نوع حساب فورًا', corp: 'شركات / أعمال', fawcr: 'رقم السجل التجاري (فورًا)', payref: 'مرجع الدفع',
       purpose: 'إذا طلب تطبيقك أو بنكك الغرض، اختر «سلع وخدمات».', cancel: 'تُلغى الحجوزات غير المدفوعة تلقائياً بعد 48 ساعة.',
       agemin: 'لمن أعمارهم 14 سنة فأكثر.',
-      copy: 'نسخ', copied: 'تم النسخ', self: 'أنا أحد المشاركين', bankh: 'تحويل مصرفي', fawh: 'فورًا', gs: 'المدفوعات مقابل سلع وخدمات. إذا طلب بنكك أو تطبيقك الغرض، يرجى اختيار «سلع وخدمات».'
+      free: 'حجز المتدربين: مجاني ولا حاجة للدفع', freeBtn: 'احجز مكاني المجاني', freeTotal: 'مجاني', freeThanks: 'تم حجزك', freeMsg: 'تم تأكيد مكانك ولا حاجة للدفع. سنرسل لك رسالة تأكيد قريباً.', copy: 'نسخ', copied: 'تم النسخ', self: 'أنا أحد المشاركين', bankh: 'تحويل مصرفي', fawh: 'فورًا', gs: 'المدفوعات مقابل سلع وخدمات. إذا طلب بنكك أو تطبيقك الغرض، يرجى اختيار «سلع وخدمات».'
     }
   };
   var PRICE = 150, LEFT = null, MAX = 6;
@@ -81,15 +84,17 @@
     h += '<div class="bk-tot"><span>' + S.n + ' ' + (S.n === 1 ? T('place') : T('places')) + '</span><b>' + T('total') + ': ' + (S.n * PRICE) + ' QR</b></div>';
     if (LEFT != null && LEFT <= 10) h += '<div class="bk-left">' + LEFT + ' ' + T('left') + '</div>';
     h += '<input type="text" name="website" id="bk-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true">';
-    h += '<p class="bk-rule">' + T('rule') + '</p>';
+    h += INTERN ? '<div class="bk-gs">' + T('free') + '</div>' : '<p class="bk-rule">' + T('rule') + '</p>';
     h += '<div class="bk-err" id="bk-err" role="alert">' + esc(S.err) + '</div>';
-    h += '<button class="bk-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('sending') : T('btn')) + '</button></form>';
+    h += '<button class="bk-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('sending') : (INTERN ? T('freeBtn') : T('btn'))) + '</button></form>';
     root.innerHTML = h;
   }
 
   function row(l, v, nc) { return '<div class="bk-r"><span>' + l + '</span><b dir="ltr">' + v + '</b>' + (nc ? '' : '<button type="button" class="bk-cp" data-copy="' + v + '">' + T('copy') + '</button>') + '</div>'; }
   function doneHtml() {
-    var d = S.done, h = '<div class="bk-card bk-ok"><h3>' + T('thanks') + '</h3>';
+    var d = S.done;
+    if (d.free) return '<div class="bk-card bk-ok"><h3>' + T('freeThanks') + '</h3><p>' + T('freeMsg') + '</p><p dir="ltr"><b>' + esc(S.email) + '</b></p></div>';
+    var h = '<div class="bk-card bk-ok"><h3>' + T('thanks') + '</h3>';
     h += '<p class="bk-big">' + T('due') + ' ' + d.total_qar + ' QR ' + T('by') + ' ' + esc(d.pay_by_text) + '</p>';
     h += '<p>' + (d.emailed ? T('emailed') + ' <b dir="ltr">' + esc(S.email) + '</b>. ' + T('spam') : T('notemailed')) + '</p>';
     h += '<div class="bk-gs">' + T('gs') + '</div>';
@@ -130,7 +135,8 @@
       action: 'book', event_slug: SLUG, lang: lang(), contact_name: S.name, email: S.email, phone: S.phone,
       website: val('bk-hp'), participants: S.ps.slice(0, S.n).map(function (p) { return { name: p.name, age: p.age, gender: p.gender, experience: p.experience, goals: p.goals }; })
     };
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    if (INTERN) body.code = INTERN;
+    fetch(INTERN ? API2 : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         S.busy = false;
