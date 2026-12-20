@@ -104,7 +104,16 @@ details p{margin:14px 0 0 !important;font-size:16px !important}
 .photo{min-height:230px}
 .cta{padding:54px 0}.cta h2{font-size:30px}
 .foot-in{grid-template-columns:1fr;gap:24px;padding:38px 22px 20px}
-.foot .foot-brand img[alt]{height:52px !important;width:auto !important;max-width:none !important;margin-bottom:10px}
+.foot .foot-brand img[alt]{height:40px !important;width:auto !important;max-width:none !important;margin:0}
+.foot{font-size:12px}
+.foot-in{gap:14px !important;padding:24px 22px 12px !important}
+.foot-brand{display:flex;align-items:center;gap:12px}
+.foot-brand p{font-size:12px;max-width:none}
+.foot h4{font-size:10px;margin:0 0 6px;letter-spacing:2px}
+.foot-in a{margin:0 0 4px;line-height:1.35}
+.foot-in>div:nth-child(2) a{display:inline-block;margin:0 14px 4px 0}
+html[dir=rtl] .foot-in>div:nth-child(2) a{margin:0 0 4px 14px}
+.foot-base{font-size:11px;padding:12px 20px 16px;line-height:1.5}
 }
 
 /* ---- Arabic / RTL ---- */
