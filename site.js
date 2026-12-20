@@ -172,3 +172,9 @@ if(t.closest('a[href="#enq"]')){e.preventDefault();open();return}
 if(t.closest('.enqm-x')||(t.classList&&t.classList.contains('enqm-b')))close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});
 })();
+;(function(){var els=document.querySelectorAll('.demo-n');if(!els.length)return;
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||!('IntersectionObserver' in window))return;
+function run(el){var to=+el.getAttribute('data-to'),t0=null;function f(t){if(t0===null)t0=t;var p=Math.min((t-t0)/1600,1);p=1-Math.pow(1-p,3);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f);else el.textContent=to}requestAnimationFrame(f)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);run(e.target)}})},{threshold:.6});
+els.forEach(function(el){el.textContent='0';io.observe(el)});
+})();
